@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login · Smart Attendance System{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Login</h1>
+  <p class="muted">Sign in with your admin, teacher or student account.</p>
+  <form method="post">
+    <label>Username
+      <input type="text" name="username" required autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-primary" type="submit">Login</button>
+  </form>
+  <p class="muted small">Demo accounts are listed in the README (admin / teacher).</p>
+</section>
+{% endblock %}

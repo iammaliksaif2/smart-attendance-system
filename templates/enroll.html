@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Enroll Face · {{ student.name }}{% endblock %}
+{% block content %}
+<h1>Enroll Face — {{ student.name }} ({{ student.roll_no }})</h1>
+<section class="card">
+  <p>Upload a clear, front-facing photo of <strong>only this student</strong>,
+     or capture one with the webcam. Enroll 2–3 photos (different lighting/angles)
+     for better recognition accuracy.</p>
+  {% if not face_available %}
+  <p class="alert alert-warning">Fallback mode: the photo will be saved, but no face
+     encoding can be created until <code>face_recognition</code> (dlib) is installed.
+     Re-enroll after installing it.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="capture-form">
+    <label>Upload photo
+      <input type="file" name="image" accept="image/png,image/jpeg,image/webp" capture="user">
+    </label>
+    <div class="webcam-box">
+      <video class="webcam" autoplay playsinline muted></video>
+      <canvas class="snapshot-canvas" hidden></canvas>
+      <input type="hidden" name="snapshot" class="snapshot-input">
+      <div>
+        <button type="button" class="btn start-camera">Start Webcam</button>
+        <button type="button" class="btn capture-photo" disabled>Capture Photo</button>
+        <span class="capture-status muted small"></span>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Enroll This Photo</button>
+    <a class="btn" href="{{ url_for('students') }}">Back to Students</a>
+  </form>
+</section>
+<section class="card">
+  <h2>Enrolled Photos ({{ faces|length }})</h2>
+  {% if faces %}
+  <table>
+    <tr><th>#</th><th>File</th><th>Encoding</th><th>Enrolled At</th></tr>
+    {% for f in faces %}
+    <tr><td>{{ f.id }}</td><td>{{ f.image_path }}</td>
+        <td>{{ 'Stored (128-d)' if f.encoding else 'Not created (fallback mode)' }}</td>
+        <td>{{ f.created_at }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No photos enrolled yet.</p>{% endif %}
+</section>
+{% endblock %}

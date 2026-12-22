@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Smart Attendance System{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<section class="stats">
+  <div class="stat"><span>{{ stats.students }}</span>Students</div>
+  <div class="stat"><span>{{ stats.subjects }}</span>Subjects</div>
+  <div class="stat"><span>{{ stats.enrolled }}</span>Faces Enrolled</div>
+  <div class="stat"><span>{{ stats.present_today }}</span>Present Today</div>
+  <div class="stat"><span>{{ stats.unread_notifications }}</span>Unread Notifications</div>
+</section>
+{% if current_user.role == 'student' %}
+<section class="card">
+  <h2>My Recent Attendance</h2>
+  {% if my_attendance %}
+  <table>
+    <tr><th>Subject</th><th>Date</th><th>Status</th><th>Method</th></tr>
+    {% for row in my_attendance %}
+    <tr><td>{{ row.code }} — {{ row.name }}</td><td>{{ row.date }}</td>
+        <td>{{ row.status }}</td><td>{{ row.method }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No attendance records yet.</p>{% endif %}
+</section>
+{% else %}
+<section class="card">
+  <h2>Recent Attendance</h2>
+  {% if recent %}
+  <table>
+    <tr><th>Student</th><th>Roll No</th><th>Subject</th><th>Date</th><th>Method</th></tr>
+    {% for row in recent %}
+    <tr><td>{{ row.name }}</td><td>{{ row.roll_no }}</td><td>{{ row.code }}</td>
+        <td>{{ row.date }}</td><td>{{ row.method }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No attendance marked yet. Start by registering and enrolling students.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Subjects · Smart Attendance System{% endblock %}
+{% block content %}
+<h1>Subjects</h1>
+<section class="card">
+  <form method="post" class="inline-form">
+    <input type="text" name="code" placeholder="Code e.g. SE-401" required>
+    <input type="text" name="name" placeholder="Subject name" required>
+    <button class="btn btn-primary" type="submit">Add Subject</button>
+  </form>
+  <table>
+    <tr><th>Code</th><th>Name</th></tr>
+    {% for s in subjects %}<tr><td>{{ s.code }}</td><td>{{ s.name }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

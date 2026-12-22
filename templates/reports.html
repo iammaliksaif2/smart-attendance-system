@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Reports · Smart Attendance System{% endblock %}
+{% block content %}
+<h1>Attendance Reports</h1>
+<section class="card">
+  <form method="get" class="inline-form">
+    <select name="subject_id">
+      <option value="">All subjects</option>
+      {% for s in subjects %}
+      <option value="{{ s.id }}" {% if selected_subject == s.id %}selected{% endif %}>
+        {{ s.code }} — {{ s.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ selected_date or '' }}">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn" href="{{ url_for('reports') }}">Reset</a>
+    <a class="btn btn-gold"
+       href="{{ url_for('reports_csv', subject_id=selected_subject, date=selected_date) }}">
+       Export CSV</a>
+  </form>
+  <p class="muted">Sessions held (for the selected filter): <strong>{{ total_sessions }}</strong>.
+     Attendance % = present count ÷ sessions held.</p>
+  {% if rows %}
+  <table>
+    <tr><th>Roll No</th><th>Name</th><th>Class</th><th>Present</th><th>Sessions</th><th>Attendance %</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td>{{ r.class_name }}</td>
+      <td>{{ r.present_count }}</td><td>{{ total_sessions }}</td>
+      <td><span class="badge {% if r.percentage >= 75 %}badge-good{% elif r.percentage >= 50 %}badge-mid{% else %}badge-low{% endif %}">
+        {{ r.percentage }}%</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No students to report on yet.</p>{% endif %}
+</section>
+{% endblock %}

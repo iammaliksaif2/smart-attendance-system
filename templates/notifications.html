@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Smart Attendance System{% endblock %}
+{% block content %}
+<h1>Absence Notifications</h1>
+<section class="card">
+  <h2>Run Absence Check</h2>
+  <p class="muted">Finds students with no present record for the chosen subject/date,
+     logs an in-app notification for each, and emails them too if SMTP is configured
+     in the environment (optional — see README).</p>
+  <form method="post" class="inline-form">
+    <select name="subject_id" required>
+      {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>{% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ today }}" required>
+    <button class="btn btn-primary" type="submit">Check Absences</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Notification Log</h2>
+  {% if notifications %}
+  <table>
+    <tr><th>Message</th><th>Created</th><th>Status</th><th></th></tr>
+    {% for n in notifications %}
+    <tr class="{{ '' if n.is_read else 'unread' }}">
+      <td>{{ n.message }}</td><td>{{ n.created_at }}</td>
+      <td>{{ 'Read' if n.is_read else 'Unread' }}</td>
+      <td>{% if not n.is_read %}
+        <form method="post" action="{{ url_for('notification_read', notification_id=n.id) }}">
+          <button class="btn btn-small" type="submit">Mark Read</button>
+        </form>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No notifications yet.</p>{% endif %}
+</section>
+{% endblock %}

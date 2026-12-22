@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Students · Smart Attendance System{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Students</h1>
+  <a class="btn btn-primary" href="{{ url_for('student_new') }}">+ Register Student</a>
+</div>
+<section class="card">
+  {% if students %}
+  <table>
+    <tr><th>Roll No</th><th>Name</th><th>Email</th><th>Class</th><th>Face Photos</th><th>Actions</th></tr>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.roll_no }}</td><td>{{ s.name }}</td><td>{{ s.email }}</td>
+      <td>{{ s.class_name }}</td><td>{{ s.face_count }}</td>
+      <td class="actions">
+        <a class="btn btn-small" href="{{ url_for('enroll_face', student_id=s.id) }}">Enroll Face</a>
+        <a class="btn btn-small" href="{{ url_for('student_edit', student_id=s.id) }}">Edit</a>
+        {% if current_user.role == 'admin' %}
+        <form method="post" action="{{ url_for('student_delete', student_id=s.id) }}"
+              onsubmit="return confirm('Delete this student and all their data?')">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No students registered yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if student else 'Register' }} Student · Smart Attendance System{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ 'Edit Student' if student else 'Register Student' }}</h1>
+  <form method="post">
+    <label>Roll Number *
+      <input type="text" name="roll_no" required value="{{ student.roll_no if student else '' }}">
+    </label>
+    <label>Full Name *
+      <input type="text" name="name" required value="{{ student.name if student else '' }}">
+    </label>
+    <label>Email
+      <input type="email" name="email" value="{{ student.email if student else '' }}">
+    </label>
+    <label>Class / Section
+      <input type="text" name="class_name" placeholder="e.g. BSSE-8A"
+             value="{{ student.class_name if student else '' }}">
+    </label>
+    <button class="btn btn-primary" type="submit">Save Student</button>
+    <a class="btn" href="{{ url_for('students') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

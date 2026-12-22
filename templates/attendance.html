@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance · Smart Attendance System{% endblock %}
+{% block content %}
+<h1>Mark Attendance</h1>
+
+{% if result %}
+<section class="card result-card">
+  <h2>Result ({{ 'Face Recognition' if result.mode == 'face' else 'Manual Marking' }})</h2>
+  <p><strong>Marked present:</strong>
+     {{ result.marked_names|join(', ') if result.marked_names else 'nobody new' }}</p>
+  {% if result.duplicate_names %}
+  <p><strong>Already marked (duplicates prevented):</strong> {{ result.duplicate_names|join(', ') }}</p>
+  {% endif %}
+  {% if result.mode == 'face' %}
+  <p><strong>Unknown faces (not marked):</strong> {{ result.unknown_faces }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Option A — Face Recognition</h2>
+  {% if face_available %}
+  <p>Upload a class photo (one or many faces) or capture one with the webcam.
+     Recognised enrolled students are marked present; unknown faces are reported, never guessed.</p>
+  {% else %}
+  <p class="alert alert-warning">Automatic recognition is unavailable because
+     <code>face_recognition</code> (dlib) is not installed. Use manual marking below,
+     or install the package (see README) and restart the app.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="capture-form">
+    <input type="hidden" name="mode" value="face">
+    <label>Subject
+      <select name="subject_id" required>
+        {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Date <input type="date" name="date" value="{{ today }}" required></label>
+    <label>Class photo
+      <input type="file" name="image" accept="image/png,image/jpeg,image/webp" capture="environment">
+    </label>
+    <div class="webcam-box">
+      <video class="webcam" autoplay playsinline muted></video>
+      <canvas class="snapshot-canvas" hidden></canvas>
+      <input type="hidden" name="snapshot" class="snapshot-input">
+      <div>
+        <button type="button" class="btn start-camera">Start Webcam</button>
+        <button type="button" class="btn capture-photo" disabled>Capture Photo</button>
+        <span class="capture-status muted small"></span>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit" {% if not face_available %}disabled{% endif %}>
+      Recognise &amp; Mark Present
+    </button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Option B — Manual Marking</h2>
+  <p class="muted">Tick the students who are present. Records are labelled
+     <code>manual</code> so reports stay honest about how attendance was taken.</p>
+  <form method="post">
+    <input type="hidden" name="mode" value="manual">
+    <label>Subject
+      <select name="subject_id" required>
+        {% for s in subjects %}<option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Date <input type="date" name="date" value="{{ today }}" required></label>
+    {% if students %}
+    <div class="checklist">
+      {% for s in students %}
+      <label class="check-item">
+        <input type="checkbox" name="student_ids" value="{{ s.id }}">
+        {{ s.name }} ({{ s.roll_no }}){% if s.class_name %} · {{ s.class_name }}{% endif %}
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">No students registered yet.</p>{% endif %}
+    <button class="btn btn-primary" type="submit">Save Manual Attendance</button>
+  </form>
+</section>
+{% endblock %}
