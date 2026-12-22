@@ -1,0 +1,10 @@
+# Core web framework (required)
+Flask>=3.0
+
+# Face recognition engine (required for AUTOMATIC recognition).
+# face_recognition depends on dlib, which needs CMake + a C++ compiler to
+# build on some systems (especially Windows). If it cannot be installed,
+# the app still runs in clearly labelled manual-marking mode.
+# See README.md -> "Installing face recognition" for platform notes.
+face_recognition>=1.3.0
+numpy>=1.26
